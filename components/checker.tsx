@@ -16,7 +16,7 @@ import { DetailsBox, type DetailWarning } from "./details-box";
 import { HistoryView } from "./history-view";
 import { HomeView, type EvalSummary } from "./home-view";
 import { HubsoMark } from "./hubso-mark";
-import { ArrowUpIcon, ChevronIcon, DocIcon } from "./icons";
+import { ArrowUpIcon, ChevronIcon, DocIcon, PlusIcon } from "./icons";
 import { MessageApprovalCard } from "./message-approval-card";
 import { OfficeView } from "./office-view";
 import { Panel } from "./panel";
@@ -218,6 +218,7 @@ export function Checker({ evalSummary }: { evalSummary: EvalSummary | null }) {
             </button>
           ) : (
             <button type="button" onClick={newCheck} className={btn.small}>
+              <PlusIcon className="h-4 w-4" />
               New check
             </button>
           )

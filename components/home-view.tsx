@@ -4,7 +4,7 @@
 import { AuditLog, type AuditRow } from "./audit-log";
 import { chainTone } from "./chain-banner";
 import { HowItWorks } from "./how-it-works";
-import { DocIcon, LinkIcon, ListCheckIcon, LockIcon, SearchIcon, SparkleIcon } from "./icons";
+import { CheckIcon, ClockIcon, DocIcon, LinkIcon, ListCheckIcon, LockIcon, SearchIcon, ShieldIcon, SparkleIcon } from "./icons";
 import { Kicker } from "./kicker";
 import type { PastCheck } from "./session-recap";
 import { StatCards } from "./stat-cards";
@@ -148,34 +148,8 @@ export function HomeView({
 
       <HowItWorks />
 
-      {/* The real test results (test-data/eval-real-model.json), in a card with dotted dividers */}
-      {evalSummary && (
-        <section aria-labelledby="results-title" className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d]">
-          <div className="flex flex-wrap items-end gap-3 p-6 md:p-8">
-            <div>
-              <Kicker color="amber">Real test results</Kicker>
-              <h2 id="results-title" className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                Tested on {evalSummary.contracts} fictional contracts
-              </h2>
-            </div>
-            <p className="text-sm text-slate-500 md:ml-auto">
-              Real AI model ({prettyModel(evalSummary.model)}) · {new Date(evalSummary.date).toLocaleDateString("en-GB", { dateStyle: "medium" })} · the answer key was never changed
-            </p>
-          </div>
-          <dl className="grid border-t border-dotted border-white/15 sm:grid-cols-3">
-            {[
-              { value: `${evalSummary.caught}/${evalSummary.total}`, label: "Problems caught" },
-              { value: String(evalSummary.falseAlarms), label: "False alarms" },
-              { value: `${evalSummary.verdictsRight}/${evalSummary.contracts}`, label: "Right decisions" },
-            ].map((s, i) => (
-              <div key={s.label} className={`p-6 md:p-8 ${i > 0 ? "border-t border-dotted border-white/15 sm:border-t-0 sm:border-l" : ""}`}>
-                <dt className="font-mono text-xs tracking-[0.2em] text-slate-500 uppercase">{s.label}</dt>
-                <dd className="mt-2 text-5xl font-bold text-white tabular-nums">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+      {/* The real test results (test-data/eval-real-model.json). Every number and badge is computed from that file. */}
+      {evalSummary && <TestResults r={evalSummary} />}
 
       {/* This office's overview */}
       <section className="relative flex flex-col gap-4" aria-labelledby="overview-title">
@@ -194,5 +168,93 @@ export function HomeView({
         <AuditLog office={office} rows={audit.slice(0, 4)} title="Recent decisions" />
       </section>
     </>
+  );
+}
+
+// The real test results card: a soft glow, the facts as chips, and three numbers with an icon,
+// a "100%" badge and a bar only when the file says so.
+function TestResults({ r }: { r: EvalSummary }) {
+  const caughtPct = r.total > 0 ? Math.round((r.caught / r.total) * 100) : 0;
+  const rightPct = r.contracts > 0 ? Math.round((r.verdictsRight / r.contracts) * 100) : 0;
+  const stats = [
+    {
+      Icon: SearchIcon,
+      label: "Problems caught",
+      value: `${r.caught}/${r.total}`,
+      pct: caughtPct,
+      good: r.caught === r.total,
+      note: r.caught === r.total ? "Every problem in the answer key was found." : `${r.total - r.caught} problem(s) in the answer key were missed.`,
+    },
+    {
+      Icon: ShieldIcon,
+      label: "False alarms",
+      value: String(r.falseAlarms),
+      pct: null,
+      good: r.falseAlarms === 0,
+      note: r.falseAlarms === 0 ? "No warning about something that was fine." : `${r.falseAlarms} warning(s) the answer key did not expect.`,
+    },
+    {
+      Icon: ListCheckIcon,
+      label: "Right decisions",
+      value: `${r.verdictsRight}/${r.contracts}`,
+      pct: rightPct,
+      good: r.verdictsRight === r.contracts,
+      note: "Pass, warning or ask the notary, as in the answer key.",
+    },
+  ];
+  const chips = [
+    { Icon: SparkleIcon, text: prettyModel(r.model), tone: "text-lime-300" },
+    { Icon: ClockIcon, text: new Date(r.date).toLocaleDateString("en-GB", { dateStyle: "medium" }), tone: "text-slate-400" },
+    { Icon: CheckIcon, text: "Answer key never changed", tone: "text-emerald-300" },
+  ];
+
+  return (
+    <section aria-labelledby="results-title" className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d]">
+      <div aria-hidden className="pointer-events-none absolute -top-28 -right-20 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-36 -left-24 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl" />
+
+      <div className="relative flex flex-wrap items-end gap-5 p-6 md:p-8">
+        <div className="min-w-0">
+          <Kicker color="amber">Real test results</Kicker>
+          <h2 id="results-title" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            Tested on {r.contracts} fictional contracts
+          </h2>
+          <p className="mt-2 max-w-xl text-slate-400">The real AI read every contract. The code checked its answers against a fixed answer key.</p>
+        </div>
+        <ul className="flex flex-wrap gap-2 md:ml-auto">
+          {chips.map(({ Icon, text, tone }) => (
+            <li key={text} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-slate-200">
+              <Icon className={`h-4 w-4 ${tone}`} />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <dl className="relative grid gap-px border-t border-white/10 bg-white/[0.06] sm:grid-cols-3">
+        {stats.map(({ Icon, label, value, pct, good, note }) => (
+          <div key={label} className="flex flex-col bg-[#0d0d0d] p-6 md:p-8">
+            <div className="flex items-center gap-3">
+              <span className={`grid h-10 w-10 place-items-center rounded-lg ring-1 ${good ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30" : "bg-amber-500/10 text-amber-300 ring-amber-500/30"}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <dt className="font-mono text-xs tracking-[0.2em] text-slate-400 uppercase">{label}</dt>
+            </div>
+            <dd className="mt-5 flex items-end gap-3">
+              <span className="bg-gradient-to-b from-white to-slate-400 bg-clip-text text-6xl leading-none font-bold tracking-tight text-transparent tabular-nums">{value}</span>
+              {good && (
+                <span className="mb-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/30">{pct === null ? "None" : `${pct}%`}</span>
+              )}
+            </dd>
+            {pct !== null && (
+              <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
+                <div className={`h-full rounded-full ${good ? "bg-gradient-to-r from-emerald-500 to-lime-300" : "bg-amber-400"}`} style={{ width: `${pct}%` }} />
+              </div>
+            )}
+            <dd className={`text-sm leading-relaxed text-slate-400 ${pct === null ? "mt-5" : "mt-3"}`}>{note}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

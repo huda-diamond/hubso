@@ -10,12 +10,12 @@ export type View = "workspace" | "history" | "office" | "recap";
 export type AgentState = "idle" | "working" | "waiting" | "done" | "error";
 type Office = "A" | "B";
 
-export const AGENT: Record<AgentState, { label: string; dot: string }> = {
-  idle: { label: "Ready", dot: "bg-lime-300" },
-  working: { label: "Working…", dot: "bg-blue-400 animate-pulse motion-reduce:animate-none" },
-  waiting: { label: "Waiting for your decision", dot: "bg-amber-400" },
-  done: { label: "Check finished", dot: "bg-emerald-400" },
-  error: { label: "Error", dot: "bg-red-500" },
+export const AGENT: Record<AgentState, { label: string; short: string; dot: string }> = {
+  idle: { label: "Ready", short: "Ready", dot: "bg-lime-300" },
+  working: { label: "Working…", short: "Working", dot: "bg-blue-400 animate-pulse motion-reduce:animate-none" },
+  waiting: { label: "Waiting for your decision", short: "Your decision", dot: "bg-amber-400" },
+  done: { label: "Check finished", short: "Finished", dot: "bg-emerald-400" },
+  error: { label: "Error", short: "Error", dot: "bg-red-500" },
 };
 
 const PAGES: { view: View; label: string }[] = [
@@ -54,21 +54,30 @@ export function AppNav({
   }, [menuOpen, onMenu]);
 
   const officeSwitch = (
-    <fieldset disabled={locked} className="flex items-center gap-0.5 rounded-full bg-white/[0.06] p-0.5" title={locked ? "Start a new check to switch office" : "Demo: this is not a real login"}>
+    <fieldset
+      disabled={locked}
+      className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] py-1 pr-1 pl-3"
+      title={locked ? "Start a new check to switch office" : "Demo: choosing the office is not a real login"}
+    >
       <legend className="sr-only">Office (demo, not a real login)</legend>
+      <span className="text-xs text-slate-400" aria-hidden>
+        Office
+      </span>
       {(["A", "B"] as const).map((o) => (
         <button
           key={o}
           type="button"
           onClick={() => onOffice(o)}
           aria-pressed={office === o}
-          className={`rounded-full px-3 py-1 font-mono text-xs transition focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed ${
-            office === o ? "bg-white/15 text-white" : "text-slate-400 hover:text-white disabled:opacity-40"
+          aria-label={`Office ${o}`}
+          className={`grid h-7 w-7 place-items-center rounded-full text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed ${
+            office === o ? "bg-white text-black" : "text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:hover:bg-transparent"
           }`}
         >
-          Office {o}
+          {o}
         </button>
       ))}
+      <span className="ml-0.5 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Demo</span>
     </fieldset>
   );
 
@@ -108,11 +117,11 @@ export function AppNav({
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <span className="hidden lg:block">{officeSwitch}</span>
-          <span className="hidden items-center gap-2 px-2 text-xs text-slate-300 xl:flex" role="status">
+          <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-200 sm:inline-flex" role="status" title={AGENT[agent].label}>
             <span className={`h-2 w-2 rounded-full ${AGENT[agent].dot}`} aria-hidden />
-            {AGENT[agent].label}
+            {AGENT[agent].short}
           </span>
-          <span className={`h-2 w-2 rounded-full xl:hidden ${AGENT[agent].dot}`} title={AGENT[agent].label} aria-hidden />
+          <span className={`h-2 w-2 rounded-full sm:hidden ${AGENT[agent].dot}`} title={AGENT[agent].label} aria-hidden />
           {action}
           <button
             type="button"

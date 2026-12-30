@@ -61,7 +61,7 @@ export function HistoryView({ office, rows, query, onQuery }: { office: string; 
         </div>
       </div>
 
-      <AuditLog office={office} rows={shown} emptyText={rows.length === 0 ? "No decisions recorded yet." : "Nothing matches this search or filter."} />
+      <AuditLog office={office} rows={shown} emptyText={rows.length === 0 ? "No decisions yet" : "Nothing matches this search or filter"} />
       <p className="text-sm text-slate-500">
         Showing {shown.length} of {rows.length} decision{rows.length === 1 ? "" : "s"}.
       </p>

@@ -1,4 +1,5 @@
 // The audit log of this office: every Approve, Reject, message and block, newest first.
+import { ClockIcon } from "./icons";
 import { Panel } from "./panel";
 import { StatusPill, type Tone } from "./status-pill";
 
@@ -27,7 +28,7 @@ export function AuditLog({
   office,
   rows,
   title = "Audit log",
-  emptyText = "No decisions recorded yet.",
+  emptyText = "No decisions yet",
 }: {
   office: string;
   rows: AuditRow[];
@@ -45,7 +46,13 @@ export function AuditLog({
       right={<span className="text-sm text-slate-500">Only this office&apos;s decisions are shown.</span>}
     >
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-lg text-slate-500">{emptyText}</p>
+        <div className="flex flex-col items-center gap-3 py-10 text-center">
+          <span className="grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300">
+            <ClockIcon className="h-5 w-5" />
+          </span>
+          <p className="text-lg font-semibold text-white">{emptyText}</p>
+          <p className="max-w-sm text-sm text-slate-500">Every Approve, Reject and message of this office appears here, with the time, the notary and the reason.</p>
+        </div>
       ) : (
         <div className="-mx-5 -my-2 overflow-x-auto">
           <table className="w-full text-left text-base">
