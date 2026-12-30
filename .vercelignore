@@ -6,3 +6,5 @@
 node_modules
 .next
 *.log
+# Backups, pitch and screenshots (not part of the app).
+extras

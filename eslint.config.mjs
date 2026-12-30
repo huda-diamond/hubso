@@ -8,6 +8,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Backups, the pitch and screenshots (not part of the app).
+    "extras/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

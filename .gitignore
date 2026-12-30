@@ -43,3 +43,6 @@ next-env.d.ts
 # local backups (not part of the app)
 backup-ui-before.tar.gz
 *.backup.txt
+
+# backups, pitch and screenshots kept next to the app (not part of it)
+/extras/
