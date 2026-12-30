@@ -1,0 +1,11 @@
+[
+  { "ref": "A-2019-031", "office": "A", "fileType": "TR", "fileNo": "245", "district": "Maxamuud Haybe", "seller": "Jaamac Cilmi Rooble", "buyer": "Faadumo Axmed Yuusuf", "acquisition": "bought", "price": 15000, "date": "2019-03-14" },
+  { "ref": "A-2021-077", "office": "A", "fileType": "File No", "fileNo": "310", "district": "Gacan Libaax", "seller": "Siciid Cumar Ladiif", "buyer": "Hodan Cali Faarax", "acquisition": "inherited", "price": 22000, "date": "2021-07-02" },
+  { "ref": "A-2023-008", "office": "A", "fileType": "TR", "fileNo": "402", "district": "26 June", "seller": "Muuse Xaaji Cali", "buyer": "Deeqa Axmed Faarax", "acquisition": "bought", "price": 30000, "date": "2023-01-16" },
+  { "ref": "A-2018-090", "office": "A", "fileType": "File No", "fileNo": "519", "district": "Axmed Dhagax", "seller": "Xasan Diiriye Cilmi", "buyer": "Cabdillaahi Yuusuf Faarax", "acquisition": "bought", "price": 20000, "date": "2018-06-21" },
+  { "ref": "B-2025-077", "office": "B", "fileType": "File No", "fileNo": "519", "district": "Axmed Dhagax", "seller": "Cabdillaahi Yuusuf Faarax", "buyer": "Ruqiya Maxamed Faarax", "acquisition": "bought", "price": 28000, "date": "2025-10-03" },
+  { "ref": "B-2020-044", "office": "B", "fileType": "TR", "fileNo": "118", "district": "Koodbuur", "seller": "Xaliimo Ducaale Nuur", "buyer": "Cabdi Jaamac Warsame", "acquisition": "inherited", "price": 9500, "date": "2020-11-20" },
+  { "ref": "B-2024-019", "office": "B", "fileType": "TR", "fileNo": "118", "district": "Koodbuur", "seller": "Cabdi Jaamac Warsame", "buyer": "Ismaaciil Cawil Xasan", "acquisition": "bought", "price": 12000, "date": "2024-05-09" },
+  { "ref": "B-2022-061", "office": "B", "fileType": "TR", "fileNo": "254", "district": "Maxamuud Haybe", "seller": "Nimco Yuusuf Cabdi", "buyer": "Yaasiin Aadan Rooble", "acquisition": "bought", "price": 17500, "date": "2022-08-30" },
+  { "ref": "B-2022-012", "office": "B", "fileType": "File No", "fileNo": "245", "district": "Koodbuur", "seller": "Cumar Xasan Jibriil", "buyer": "Ilhaan Maxamed Cali", "acquisition": "bought", "price": 11000, "date": "2022-02-10" }
+]

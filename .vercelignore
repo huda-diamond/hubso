@@ -1,0 +1,8 @@
+# Never upload secrets: the API key lives in .env.local on this laptop only.
+.env
+.env.*
+!.env.example
+# Not needed on Vercel (Vercel installs and builds by itself).
+node_modules
+.next
+*.log

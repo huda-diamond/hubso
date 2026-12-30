@@ -1,0 +1,311 @@
+/* Global styles: loads Tailwind CSS and sets the fonts and the dark look.
+   The design is based on vercel.com/agent, vercel.com/ai-sdk, cassivelle.com and stephire.ai:
+   black background, thin borders, pill buttons and small mono labels. */
+@import "tailwindcss";
+
+/* Inter (text) and Geist Mono (numbers, tool names), loaded with next/font in app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Dark scrollbars, file picker and form controls. */
+:root {
+  color-scheme: dark;
+}
+
+/* The dotted grid behind the top of the page (like vercel.com/agent). It fades out at the edges. */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 55% 65% at 50% 35%, black 25%, transparent 75%);
+}
+
+/* ---- The AI input box (components/agent-composer.tsx) ---- */
+/* A turning angle for the glowing border and the AI orb. */
+@property --ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ai-spin {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+@keyframes ai-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.04);
+  }
+}
+/* The soft orb behind the AI icon: it breathes slowly, and turns faster while you type or speak. */
+.ai-orb {
+  background: conic-gradient(from var(--ai-angle), #6366f1, #3b82f6, #a78bfa, #6366f1);
+  filter: blur(7px);
+  animation:
+    ai-spin 6s linear infinite,
+    ai-breathe 3.2s ease-in-out infinite;
+}
+.ai-composer[data-active="true"] .ai-orb {
+  animation:
+    ai-spin 2.2s linear infinite,
+    ai-breathe 1.6s ease-in-out infinite;
+}
+/* A thin light that runs around the border while the box is in use. */
+.ai-composer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--ai-angle), transparent 0 55%, rgba(129, 140, 248, 0.95) 72%, rgba(59, 130, 246, 0.95) 84%, transparent 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ai-spin 4s linear infinite;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.ai-composer:focus-within::before,
+.ai-composer[data-active="true"]::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb,
+  .ai-composer[data-active="true"] .ai-orb,
+  .ai-composer::before {
+    animation: none;
+  }
+}
+
+/* ---- Motion for the whole app (all of it stops with reduced motion) ---- */
+/* New things fade up gently: messages, results, cards. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* The "thinking" dots and the shimmering status text while the AI works. */
+@keyframes dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.thinking-dots i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 9999px;
+  background: #60a5fa;
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+.thinking-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.thinking-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.shimmer-text {
+  background: linear-gradient(90deg, #93c5fd 0%, #e0e7ff 50%, #93c5fd 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+/* A light dot that travels along the lines of the "How Hubso works" diagram. */
+@keyframes flow-y {
+  from {
+    top: 0%;
+  }
+  to {
+    top: 100%;
+  }
+}
+@keyframes flow-x {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.flow-dot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: #d9f99d;
+  box-shadow: 0 0 12px #bef264;
+  animation: flow-y 2.6s linear infinite;
+}
+@media (min-width: 768px) {
+  .flow-dot {
+    top: 50%;
+    left: 0;
+    animation-name: flow-x;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .thinking-dots i,
+  .shimmer-text,
+  .flow-dot {
+    animation: none;
+  }
+  .shimmer-text {
+    color: #c7d2fe;
+    background: none;
+  }
+}
+
+/* A few small stars in the blue glow at the top of the home page. */
+.stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 12%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 63% 30%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 77% 16%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(1px 1px at 86% 44%, rgba(255, 255, 255, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 8% 58%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 92% 64%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 52% 52%, rgba(255, 255, 255, 0.3), transparent 60%);
+  mask-image: linear-gradient(to bottom, black 40%, transparent);
+}
+
+/* The Hubso mark turns faster while the AI works. */
+.ai-orb.ai-orb-fast {
+  animation:
+    ai-spin 2.2s linear infinite,
+    ai-breathe 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb.ai-orb-fast {
+    animation: none;
+  }
+}
+
+/* ---- The night sky on the home page (components/star-sky.tsx) ---- */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: var(--o, 0.7);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.12;
+    transform: scale(0.55);
+  }
+}
+.star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+  opacity: var(--o, 0.7);
+  animation: twinkle var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+/* A bright star with a small cross of light. */
+.bright-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow:
+    0 0 10px 2px rgba(199, 210, 254, 0.9),
+    0 0 26px 6px rgba(129, 140, 248, 0.35);
+  animation: twinkle 5s ease-in-out infinite;
+}
+.bright-star::before,
+.bright-star::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.bright-star::before {
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+}
+.bright-star::after {
+  width: 1px;
+  height: 24px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+}
+/* A shooting star now and then: a thin light that flies down to the left and fades. */
+@keyframes shoot {
+  0% {
+    transform: translate(0, 0) rotate(145deg);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  14% {
+    transform: translate(-420px, 294px) rotate(145deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-420px, 294px) rotate(145deg);
+    opacity: 0;
+  }
+}
+.shooting-star {
+  position: absolute;
+  width: 150px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff);
+  box-shadow: 0 0 8px rgba(199, 210, 254, 0.8);
+  opacity: 0;
+  animation: shoot 11s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .bright-star {
+    animation: none;
+  }
+  .shooting-star {
+    display: none;
+  }
+}
